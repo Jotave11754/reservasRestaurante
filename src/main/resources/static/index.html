@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reservas do Restaurante</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4efe9;
+            color: #2b2b2b;
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { text-align: center; margin: 0 0 24px; color: #7a2e1d; }
+        h2 { margin-top: 0; color: #7a2e1d; }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .full { grid-column: 1 / -1; }
+        label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus { outline: 2px solid #c9783f; border-color: #c9783f; }
+        textarea { resize: vertical; min-height: 70px; }
+        .botoes { display: flex; gap: 12px; margin-top: 8px; }
+        button {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .btn-salvar { background: #7a2e1d; color: #fff; }
+        .btn-salvar:hover { background: #5e2214; }
+        .btn-limpar { background: #e2dcd5; }
+        .btn-limpar:hover { background: #d3ccc3; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f4efe9; }
+        .vazio { text-align: center; color: #888; padding: 20px; }
+        .status { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .PENDENTE   { background: #fff1c9; color: #8a6400; }
+        .CONFIRMADA { background: #d5f1da; color: #1d6b2f; }
+        .CANCELADA  { background: #f8d4d4; color: #9a1f1f; }
+        .CONCLUIDA  { background: #d8e6f8; color: #1f4a8a; }
+        .acao { padding: 5px 10px; font-size: 12px; margin-right: 4px; background: #e2dcd5; }
+        .acao.excluir { background: #f8d4d4; }
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Reservas do Restaurante</h1>
+
+    <div class="card">
+        <h2>Nova reserva</h2>
+        <form id="formReserva">
+            <div class="grid">
+                <div class="full">
+                    <label for="nomeCliente">Nome do cliente</label>
+                    <input type="text" id="nomeCliente" name="nomeCliente" required>
+                </div>
+                <div>
+                    <label for="telefone">Telefone</label>
+                    <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999" required>
+                </div>
+                <div>
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div>
+                    <label for="data">Data</label>
+                    <input type="date" id="data" name="data" required>
+                </div>
+                <div>
+                    <label for="horario">Horário</label>
+                    <input type="time" id="horario" name="horario" required>
+                </div>
+                <div>
+                    <label for="quantidadePessoas">Quantidade de pessoas</label>
+                    <input type="number" id="quantidadePessoas" name="quantidadePessoas" min="1" max="30" value="2" required>
+                </div>
+                <div>
+                    <label for="numeroMesa">Número da mesa</label>
+                    <input type="number" id="numeroMesa" name="numeroMesa" min="1" required>
+                </div>
+                <div class="full">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="PENDENTE">Pendente</option>
+                        <option value="CONFIRMADA">Confirmada</option>
+                        <option value="CANCELADA">Cancelada</option>
+                        <option value="CONCLUIDA">Concluída</option>
+                    </select>
+                </div>
+                <div class="full">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes" name="observacoes" placeholder="Aniversário, alergias, cadeirão..."></textarea>
+                </div>
+            </div>
+            <div class="botoes">
+                <button type="submit" class="btn-salvar" id="btnSalvar">Salvar reserva</button>
+                <button type="button" class="btn-limpar" id="btnLimpar">Limpar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Reservas cadastradas</h2>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th>Pessoas</th>
+                    <th>Mesa</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody id="listaReservas"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // As reservas ficam salvas no navegador (localStorage).
+    // Os nomes dos campos são iguais aos atributos da classe Reserva em Java.
+    // Para ligar ao seu sistema Java, troque salvar()/carregar() por chamadas ao seu servidor.
+    var CHAVE = "reservasRestaurante";
+    var reservas = carregar();
+    var editandoId = null;
+
+    var form = document.getElementById("formReserva");
+    var lista = document.getElementById("listaReservas");
+
+    function carregar() {
+        try { return JSON.parse(localStorage.getItem(CHAVE)) || []; }
+        catch (e) { return []; }
+    }
+
+    function salvar() {
+        try { localStorage.setItem(CHAVE, JSON.stringify(reservas)); }
+        catch (e) { /* sem armazenamento disponível */ }
+    }
+
+    function formatarData(iso) {
+        var p = iso.split("-");
+        return p[2] + "/" + p[1] + "/" + p[0];
+    }
+
+    function agora() {
+        var d = new Date();
+        var dois = function (n) { return String(n).padStart(2, "0"); };
+        return dois(d.getDate()) + "/" + dois(d.getMonth() + 1) + "/" + d.getFullYear() +
+            " " + dois(d.getHours()) + ":" + dois(d.getMinutes());
+    }
+
+    function proximoId() {
+        var maior = 0;
+        reservas.forEach(function (r) { if (r.id > maior) maior = r.id; });
+        return maior + 1;
+    }
+
+    function nomeStatus(s) {
+        return { PENDENTE: "Pendente", CONFIRMADA: "Confirmada", CANCELADA: "Cancelada", CONCLUIDA: "Concluída" }[s];
+    }
+
+    function escapar(texto) {
+        var div = document.createElement("div");
+        div.textContent = texto;
+        return div.innerHTML;
+    }
+
+    function desenhar() {
+        if (reservas.length === 0) {
+            lista.innerHTML = '<tr><td colspan="8" class="vazio">Nenhuma reserva cadastrada.</td></tr>';
+            return;
+        }
+        lista.innerHTML = reservas.map(function (r) {
+            return "<tr>" +
+                "<td>" + r.id + "</td>" +
+                "<td>" + escapar(r.nomeCliente) + "</td>" +
+                "<td>" + escapar(r.data) + "</td>" +
+                "<td>" + escapar(r.horario) + "</td>" +
+                "<td>" + r.quantidadePessoas + "</td>" +
+                "<td>" + r.numeroMesa + "</td>" +
+                '<td><span class="status ' + r.status + '">' + nomeStatus(r.status) + "</span></td>" +
+                "<td>" +
+                '<button class="acao" onclick="editar(' + r.id + ')">Editar</button>' +
+                '<button class="acao excluir" onclick="excluir(' + r.id + ')">Excluir</button>' +
+                "</td></tr>";
+        }).join("");
+    }
+
+    function limpar() {
+        form.reset();
+        editandoId = null;
+        document.getElementById("btnSalvar").textContent = "Salvar reserva";
+    }
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var dados = {
+            nomeCliente: form.nomeCliente.value.trim(),
+            telefone: form.telefone.value.trim(),
+            email: form.email.value.trim(),
+            data: formatarData(form.data.value),
+            horario: form.horario.value,
+            quantidadePessoas: parseInt(form.quantidadePessoas.value, 10),
+            numeroMesa: parseInt(form.numeroMesa.value, 10),
+            status: form.status.value,
+            observacoes: form.observacoes.value.trim()
+        };
+
+        if (editandoId === null) {
+            dados.id = proximoId();
+            dados.dataCriacao = agora();
+            reservas.push(dados);
+        } else {
+            reservas = reservas.map(function (r) {
+                if (r.id !== editandoId) return r;
+                dados.id = r.id;
+                dados.dataCriacao = r.dataCriacao;
+                return dados;
+            });
+        }
+
+        salvar();
+        desenhar();
+        limpar();
+    });
+
+    document.getElementById("btnLimpar").addEventListener("click", limpar);
+
+    function editar(id) {
+        var r = reservas.filter(function (x) { return x.id === id; })[0];
+        if (!r) return;
+        var p = r.data.split("/");
+        form.nomeCliente.value = r.nomeCliente;
+        form.telefone.value = r.telefone;
+        form.email.value = r.email;
+        form.data.value = p[2] + "-" + p[1] + "-" + p[0];
+        form.horario.value = r.horario;
+        form.quantidadePessoas.value = r.quantidadePessoas;
+        form.numeroMesa.value = r.numeroMesa;
+        form.status.value = r.status;
+        form.observacoes.value = r.observacoes;
+        editandoId = id;
+        document.getElementById("btnSalvar").textContent = "Atualizar reserva";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function excluir(id) {
+        if (!confirm("Excluir esta reserva?")) return;
+        reservas = reservas.filter(function (r) { return r.id !== id; });
+        salvar();
+        desenhar();
+        if (editandoId === id) limpar();
+    }
+
+    desenhar();
+</script>
+</body>
+</html>
